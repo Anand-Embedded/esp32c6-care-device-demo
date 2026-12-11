@@ -89,6 +89,20 @@ class Uplink(Tmp):
         self.assertEqual([b['n'] for b in srv.delivered()], [0, 1, 2, 3])
         self.assertEqual(self.q.count(), 0)
 
+    def test_backoff_restarts_after_success(self):
+        self.q.put('x', {})
+        slept, statuses = [], [-1, -1, -1, 200, -1]
+
+        def post(idem, device, body):
+            s = statuses.pop(0)
+            if s == 200:
+                self.q.put('x', {'n': 2})          # next event arrives while we are sending
+            return s
+        uplink.run(self.q, post, sleep=slept.append, loops=5)
+        self.assertGreaterEqual(slept[2], 4.0)
+        self.assertEqual(slept[3], 2.0)
+        self.assertLessEqual(slept[4], 2.0)          # first failure after a success: short wait
+
     def test_bad_event_does_not_block(self):
         for i in range(3):
             self.q.put('pulse', {'n': i})
@@ -229,7 +243,8 @@ class Bridge(Tmp):
 
     def test_ignored(self):
         b = bridge.Bridge(self.q)
-        for raw in ['msh/ANZ/2/e/LongFast/!gw {"from":1}', pkt('text', 1, 1, {'text': 'hello'}),
+        help_pkt = pkt('text', 1, 1, {'text': 'HELP'}).split(' ', 1)[1]
+        for raw in ['msh/ANZ/2/e/LongFast/!gw ' + help_pkt, pkt('text', 1, 1, {'text': 'hello'}),
                     'msh/ANZ/2/json/x not-json', 'msh/ANZ/2/json/x {"type":"text"}',
                     pkt('position', 1, 2, {'altitude': 5}), pkt('position', 1, 3, {'latitude_i': 1}),
                     pkt('text', 1.5, 4, {'text': 'HELP'}), pkt('text', 1, 5, 'HELP'), '']:

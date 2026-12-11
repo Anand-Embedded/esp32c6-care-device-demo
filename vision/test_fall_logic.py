@@ -25,13 +25,15 @@ def ramp(a, b, secs):
 
 
 def motion(*legs, torso_len=0.2):
-    """legs: (hip_y_end, angle_end, seconds). Yields (t, keypoints)."""
-    hy, ang, t = 0.5, 0.0, 0.0
-    for hy_end, ang_end, secs in legs:
-        for y, g in zip(ramp(hy, hy_end, secs), ramp(ang, ang_end, secs)):
+    """legs: (hip_y_end, angle_end, seconds[, apparent torso length]). Yields (t, keypoints)."""
+    hy, ang, tl, t = 0.5, 0.0, torso_len, 0.0
+    for leg in legs:
+        hy_end, ang_end, secs = leg[:3]
+        tl_end = leg[3] if len(leg) > 3 else tl
+        for y, g, ln in zip(ramp(hy, hy_end, secs), ramp(ang, ang_end, secs), ramp(tl, tl_end, secs)):
             t += 1 / FPS
-            yield t, skeleton(y, g, torso_len)
-        hy, ang = hy_end, ang_end
+            yield t, skeleton(y, g, ln)
+        hy, ang, tl = hy_end, ang_end, tl_end
 
 
 def events(frames, **kw):
@@ -86,6 +88,10 @@ class NotFalls(unittest.TestCase):
     def test_fast_sit_then_slow_lean_later(self):
         # dropped fast into a chair, leaned back much later: not a fall
         self.assertEqual(events(motion(STAND, (0.68, 10, 0.3), (0.68, 10, 3.0), (0.7, 70, 2.0), (0.7, 70, 8.0))), [])
+
+    def test_sit_leaning_towards_camera_then_reach_down(self):
+        # leaning towards the camera makes the torso look short; speed must still use the upright length
+        self.assertEqual(events(motion(STAND, (0.62, 40, 0.6, 0.08), (0.64, 70, 0.5, 0.08), (0.64, 70, 6.0, 0.08))), [])
 
     def test_nobody(self):
         d = FallDetector()

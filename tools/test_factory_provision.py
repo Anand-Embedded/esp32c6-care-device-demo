@@ -45,6 +45,8 @@ class Identity(unittest.TestCase):
         self.assertEqual(rows[0], ['key', 'type', 'encoding', 'value'])
         self.assertEqual(rows[1], ['id', 'namespace', '', ''])
         got = {r[0]: r[3] for r in rows[2:]}
+        enc = {r[0]: r[2] for r in rows[2:]}
+        self.assertEqual(enc, {'serial': 'string', 'key': 'hex2bin', 'salt': 'hex2bin', 'verifier': 'hex2bin'})
         self.assertEqual(got['serial'], 'CD000123')
         self.assertEqual(bytes.fromhex(got['key']), a['key'])
         self.assertEqual(bytes.fromhex(got['salt']), a['salt'])
@@ -105,7 +107,7 @@ class VirtualChip(unittest.TestCase):
                                 '--format', 'json'], check=True, capture_output=True, text=True)
             e = json.loads(r.stdout[r.stdout.index('{'):])
             val = lambda k: e[k]['value']  # noqa: E731
-            self.assertEqual(val('SPI_BOOT_CRYPT_CNT'), 'Enable')
+            self.assertEqual(e['SPI_BOOT_CRYPT_CNT']['raw_value'], '0x7')    # 3 bits: can't be turned off
             self.assertTrue(val('SECURE_BOOT_EN'))
             self.assertTrue(val('DIS_PAD_JTAG'))
             self.assertTrue(val('DIS_USB_JTAG'))

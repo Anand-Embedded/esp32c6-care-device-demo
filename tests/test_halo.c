@@ -66,6 +66,8 @@ int main(void)
     CHECK(rgb[0] == 255 && rgb[1] == 120 && rgb[2] == 0);
     halo_rgb(HALO_BLUE, 128, rgb);
     CHECK(rgb[0] == 0 && rgb[1] == 20 && rgb[2] == 128);
+    halo_rgb(HALO_GREEN, 255, rgb);
+    CHECK(rgb[0] == 0 && rgb[1] == 255 && rgb[2] == 40);
     halo_rgb(HALO_GREEN, 0, rgb);
     CHECK(rgb[0] == 0 && rgb[1] == 0 && rgb[2] == 0);
     halo_rgb(HALO_GREY, 255, rgb);
