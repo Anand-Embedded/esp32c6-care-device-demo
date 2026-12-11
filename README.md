@@ -9,7 +9,7 @@ wrong and expensive to fix after 300 units have shipped.
 
 | Part | Where it has run |
 |---|---|
-| `firmware/` (ESP-IDF 5.3.1) | **Compiles** with zero warnings, Secure Boot v2 signing on. Built for **ESP32-S3** because the ESP32-C6 toolchain isn't installed on this machine yet; the code has no S3-specific parts. **Not run on a C6.** |
+| `firmware/` (ESP-IDF 5.3.1, esp32c6) | **Compiles for ESP32-C6** with zero warnings, Secure Boot v2 (RSA-3072) signing on: signed bootloader 17 % free, signed app 20 % free in a 1.875 MB OTA slot. **Not run on a C6 yet.** |
 | Status ring logic, OTA self-test verdict (C) | Host tests pass (`-Wall -Wextra -Wconversion -Werror`) |
 | `tools/factory_provision.py` | Host tests pass, including a full run against a **virtual** ESP32-C6 eFuse block (espefuse `--virt`). Never run on a real chip. |
 | `hub/` (Python 3, stdlib only) | Host tests pass: power-cut / kill -9, network drop, duplicate packets, local HTTP API |
