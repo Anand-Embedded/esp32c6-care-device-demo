@@ -1,0 +1,14 @@
+menu "Care device"
+    config CARE_API_URL
+        string "Device API base URL"
+        default "https://api.example.com/v1"
+    config CARE_OTA_URL
+        string "Firmware image URL"
+        default "https://fw.example.com/sentinel.bin"
+    config CARE_HALO_GPIO
+        int "Halo data GPIO"
+        default 2
+    config CARE_HALO_LEDS
+        int "Halo LED count"
+        default 12
+endmenu

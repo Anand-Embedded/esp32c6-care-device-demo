@@ -1,0 +1,9 @@
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+# signing keys and factory output never go in git
+*.pem
+factory_out/
+keys_for_api.jsonl
+tests/*.exe
+__pycache__/

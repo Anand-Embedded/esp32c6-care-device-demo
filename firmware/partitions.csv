@@ -1,0 +1,10 @@
+# Name,    Type, SubType,  Offset, Size,     Flags
+# nvs_keys must stay above id_keys: the default NVS init takes the first nvs_keys partition.
+nvs,       data, nvs,      ,       0x6000,
+nvs_keys,  data, nvs_keys, ,       0x1000,   encrypted
+otadata,   data, ota,      ,       0x2000,
+phy_init,  data, phy,      ,       0x1000,
+identity,  data, nvs,      ,       0x3000,
+id_keys,   data, nvs_keys, ,       0x1000,   encrypted
+ota_0,     app,  ota_0,    ,       0x1E0000,
+ota_1,     app,  ota_1,    ,       0x1E0000,

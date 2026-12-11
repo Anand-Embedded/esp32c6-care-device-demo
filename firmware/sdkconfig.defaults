@@ -1,0 +1,32 @@
+# XIAO ESP32C6: 4 MB flash
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+# secure boot + flash encryption make the bootloader larger
+CONFIG_PARTITION_TABLE_OFFSET=0xD000
+
+# Secure Boot v2, RSA-3072. Bootloader and every app (incl. OTA) must be signed.
+CONFIG_SECURE_BOOT=y
+CONFIG_SECURE_BOOT_V2_ENABLED=y
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
+CONFIG_SECURE_BOOT_SIGNING_KEY="secure_boot_signing_key.pem"
+
+# Flash encryption. Development mode here so a bench unit can be reflashed;
+# the factory build adds sdkconfig.release (release mode, JTAG off, secure download mode).
+CONFIG_SECURE_FLASH_ENC_ENABLED=y
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_DEVELOPMENT=y
+
+# Encrypted NVS, keys kept in a flash-encrypted nvs_keys partition
+CONFIG_NVS_ENCRYPTION=y
+CONFIG_NVS_SEC_KEY_PROTECT_USING_FLASH_ENC=y
+
+# OTA rollback: a new image boots once in PENDING_VERIFY and must pass its self-test
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_BOOTLOADER_APP_ANTI_ROLLBACK=y
+CONFIG_BOOTLOADER_APP_SECURE_VERSION=1
+
+# BLE provisioning (NimBLE) + HTTPS
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y

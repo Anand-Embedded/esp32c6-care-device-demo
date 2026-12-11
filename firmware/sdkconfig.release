@@ -1,0 +1,7 @@
+# Factory build: idf.py -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.release" build
+# Release mode burns the eFuses that stop plaintext reads/writes and disable JTAG (pad + USB).
+CONFIG_SECURE_FLASH_ENCRYPTION_MODE_RELEASE=y
+# ROM download mode stays usable for the factory line, but only in secure mode
+CONFIG_SECURE_ENABLE_SECURE_ROM_DL_MODE=y
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
