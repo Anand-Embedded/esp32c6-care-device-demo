@@ -1,0 +1,17 @@
+[Unit]
+Description=Care hub: Meshtastic -> event queue
+After=mosquitto.service
+Requires=mosquitto.service
+
+[Service]
+User=care
+WorkingDirectory=/opt/care
+ExecStart=/bin/sh -c 'exec mosquitto_sub -v -t "msh/+/2/json/#" | python3 -m hub.bridge /var/lib/care/events.db'
+Restart=always
+RestartSec=2
+ProtectSystem=strict
+ReadWritePaths=/var/lib/care
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

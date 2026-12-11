@@ -1,0 +1,19 @@
+[Unit]
+Description=Care hub: event queue -> device API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=care
+WorkingDirectory=/opt/care
+EnvironmentFile=/etc/care/uplink.env
+ExecStart=/usr/bin/python3 -m hub.uplink /var/lib/care/events.db
+Restart=always
+RestartSec=2
+# queue lives on the writable data partition, everything else is read-only
+ProtectSystem=strict
+ReadWritePaths=/var/lib/care
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
